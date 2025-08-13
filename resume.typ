@@ -22,52 +22,51 @@
 
 #cventry(
  tl: "联合创始人与软件开发工程师",
- tr: "2024年11月 - 至今",
+ tr: "2024年12月 - 2025年7月",
  bl: "Fitopia",
  br: "宾夕法尼亚州 匹兹堡"
 )[
-  - 联合创立由 5 人组成的初创团队，从零到一推出 AI 健身产品 Demo 并上线AppStore。产品结合端侧运动动作识别与游戏化设计，帮助用户养成习惯、跟踪进度、评估动作质量并提升训练体验。吸引 800+ 初始用户
-  - 负责产品iOS前端的开发，使用Figma设计UI界面，使用Swift和UIkit实现包括前置摄像头的运动动作检测，运动状态自动识别和激励语音的状态机，以及CoreData用户数据管理等核心功能。
+  - 联合创立由 5 人组成的初创团队，从零参与AI 健身产品 Demo 从设计到上线AppStore。产品结合端侧视觉动作检测与游戏化设计，帮助用户养成运动习惯、跟踪进度并提升运动体验。
+  - 负责iOS前端的开发，使用Figma设计UI界面，使用Swift和UIkit实现前置摄像头的运动动作检测，运动状态自动识别和激励语音的状态机，以及CoreData用户数据管理等核心功能。
   - 使用Figma与团队设计落地页；进行早期市场调研、用户访谈与社交媒体推广。
 ]
 
 #cventry(
-  tl: "软件工程师实习生",
+  tl: "机器学习工程师实习生",
   tr: "2024年10月 - 2024年12月",
   bl: "Perflection AI",
   br: "宾夕法尼亚州 匹兹堡"
 )[
-- 参与初创公司AI运动产品demo的开发。在从视频中重建3D人体模型的项目中，针对 PyMaf-X 预测的抖动与错位问题，编写工具可视化关节数据的时间方差以分析抖动成因，最终在轴角数据上实现方差加权样条平滑方法，在保持极低延迟的同时将抖动降低约 40%。
+- 在从视频中重建3D人体模型的项目中，针对 PyMaf-X模型预测的抖动与错位问题，编写工具可视化关节数据的时间方差以分析抖动成因，最终在轴角数据上实现方差加权样条平滑方法，在保持极低延迟的同时将抖动降低约 40%。该Demo帮助公司成为Y Combinator的创业孵化项目前10%申请团队。
 ]
 
 #cventry(
-  tl: "本科助教",
+  tl: "教授助理讲师",
   tr: "2022年8月 - 2023年7月",
   bl: "宾夕法尼亚州立大学 工程学院",
   br: "宾夕法尼亚州"
 )[
 - 担任课程 CMPEN 331《计算机组成与设计》助教，重点讲授流水线 CPU 的 Verilog 设计与 MIPS 指令集。   
-- 每周组织答疑与复习课，面向 80+ 学生讲解 CPU 流水线、冒险处理、MIPS 汇编编程等难点。 #text(weight: "bold")[(MIPS, Verilog)]
+- 面向 80+ 的学生，每周组织答疑与复习课，讲解 CPU 流水线、MIPS 汇编编程等难点。 
 ]
 
 == 奖项和经历
-
 #cventry(
   tl: "RoboMaster机甲大师" + " " + iconlink("https://github.com/Code-MonkeyZhang/Standard-Robot", icon: github),
   tr: "2021年8月 - 2024年5月",
-  bl: "RoboX 俱乐部 | 计算机视觉组负责人", 
+  bl: "RoboX 机器人社团 | 计算机视觉组负责人", 
   br: "宾夕法尼亚州"
 )[
-    - 负责履带式机器人视觉与嵌入式系统开发，在 NVIDIA Jetson Orin 与 STM32 上实现指定目标的自主瞄准与发射，集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测；在移动目标场景下 50 次发射的命中率提升至最高 93%。
-    - 组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，多次在全国机器人竞赛中获奖。
+    - 负责三台四轮云台机器人视觉与嵌入式系统开发，使用集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测系统，在 NVIDIA Jetson Orin 与 STM32 上实现对指定目标的自主瞄准与发射，在移动目标场景下 50 次发射的命中率提升至最高 93%。
+    - 组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，在Robomaster北美赛区机器人竞赛中多次获奖。
 ]
 
-== 个人项目经历
+== 个人项目
 #cventry(
   tl: "PromptCard" + " " + iconlink("https://chromewebstore.google.com/detail/promptcard-llm-prompt-man/oggkdbjplfcoeikenfcopgcogedkgpef?authuser=0&hl=en", icon: google),
   tr: "2025年5月 - 至今"
 )[
-  - 一款 Chrome浏览器扩展，支持在 ChatGPT、Claude、Gemini 网页界面中保存、管理并快捷插入常用提示词，显著提升用户进行提示词工程的效率。配套一个开源社区网站以共享高质量 LLM 提示词。 #text(weight: "bold")[(React, Typescript, Firebase)]
+  - 从零构建一款提示词共享网站+Chrome浏览器扩展的产品，让用户在网页端中管理和分享常用的LLM提示词。并且在Chatgpt输入框中快速插入提示词捷径，显著提升用户进行提示词工程的效率。使用React和Typescript构建前端，Firebase作为后端。
 ]
 
 #cventry(
@@ -78,7 +77,7 @@
 ]
 
 == 技能
-- Swift, JavaScript, C++, Python, C
+- Swift, JavaScript, C++, Python, C，英语 (可作为工作语言）
 - React, UIkit, Firebase, TensorFlow, PyTorch, ROS2
 - Docker, OpenCV, Xcode, NVIDIA Jetson, STM32, Keil5, Git workflow
 
