@@ -34,7 +34,6 @@
 }
 
 #let chicv(body) = {
-  set text(font: ("Source Han Sans SC", "Avenir Next LT Pro", "Manrope"))
   set par(justify: true)
 
   show heading.where(
@@ -42,7 +41,6 @@
   ): set text(
     size: 22pt,
     font: (
-      "Source Han Sans SC", // Source Han Sans for Chinese
       "Avenir Next LT Pro", // original chi-cv font
       "Manrope", // a font available in the typst environment and looks similar to Avenir
     ),
@@ -54,7 +52,6 @@
   ): it => text(
     size: 12pt,
     font: (
-      "Source Han Sans SC",
       "Avenir Next LT Pro",
       "Manrope",
     ),
