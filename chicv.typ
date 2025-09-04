@@ -34,19 +34,15 @@
 }
 
 #let chicv(body) = {
-  set text(font: ("Source Han Sans SC", "Avenir Next LT Pro", "Manrope"))
+  set text(font: ("Noto Sans"))
   set par(justify: true)
 
   show heading.where(
     level: 1
   ): set text(
     size: 22pt,
-    font: (
-      "Source Han Sans SC", // Source Han Sans for Chinese
-      "Avenir Next LT Pro", // original chi-cv font
-      "Manrope", // a font available in the typst environment and looks similar to Avenir
-    ),
-    weight: "light",
+    font: ("Noto Serif CJK SC"),
+    weight: "regular",
   )
 
   show heading.where(
@@ -54,10 +50,7 @@
   ): it => text(
     size: 12pt,
     font: (
-      "Source Han Sans SC",
-      "Avenir Next LT Pro",
-      "Manrope",
-    ),
+      "Noto Serif CJK SC"),
     weight: "light",
     block(
       chiline() + it,
