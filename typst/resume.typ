@@ -13,7 +13,7 @@
 #cventry(
   tl: "宾夕法尼亚州立大学",
   tr:  "2024年5月",
-  bl: "计算机科学工学学士",
+  bl: "计算机科学工学学士 | GPA 3.10",
   br: "美国 宾夕法尼亚州 州立大学"
 )[
 ]
@@ -50,19 +50,7 @@
 - 每周组织答疑与复习课，面向 80+ 学生讲解 CPU 流水线、冒险处理、MIPS 汇编编程等难点。 #text(weight: "bold")[(MIPS, Verilog)]
 ]
 
-== 奖项和经历
-
-#cventry(
-  tl: "RoboMaster机甲大师" + " " + iconlink("https://github.com/Code-MonkeyZhang/Standard-Robot", icon: github),
-  tr: "2021年8月 - 2024年5月",
-  bl: "RoboX 俱乐部 | 计算机视觉组负责人", 
-  br: "宾夕法尼亚州"
-)[
-    - 负责履带式机器人视觉与嵌入式系统开发，在 NVIDIA Jetson Orin 与 STM32 上实现指定目标的自主瞄准与发射，集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测；在移动目标场景下 50 次发射的命中率提升至最高 93%。
-    - 组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，多次在全国机器人竞赛中获奖。
-]
-
-== 个人项目经历
+== 开源与项目
 #cventry(
   tl: "PromptCard" + " " + iconlink("https://chromewebstore.google.com/detail/promptcard-llm-prompt-man/oggkdbjplfcoeikenfcopgcogedkgpef?authuser=0&hl=en", icon: google),
   tr: "2025年5月 - 至今"

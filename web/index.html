@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>简历编辑器</title>
+<style>
+:root{
+  --bg:#f3f4f6;--panel:#fff;--line:#e4e6ea;--text:#1f2329;--muted:#8a919e;--accent:#2f6fed;--accent-soft:#e9effd;
+  --danger:#d93025;--inv-w:292px;
+  --ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:52px minmax(0,1fr);height:100vh;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.5 var(--ui)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:6px;padding:4px 10px;white-space:nowrap}
+button:hover{border-color:#c9cdd4;background:#fafafa}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#2860d6}
+button.danger{color:var(--danger)}
+button.icon{width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent;background:transparent;color:var(--muted)}
+button.icon:hover{border-color:var(--line);background:#f3f4f6;color:var(--text)}
+button.icon.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.icon.primary:hover{background:#2860d6}
+button.icon.danger:hover{border-color:#f3b8b3;background:#fdf0ef;color:var(--danger)}
+button.icon.small{width:22px;height:22px;border-radius:4px}
+button.icon svg{width:15px;height:15px;flex:none;pointer-events:none}
+button.icon.small svg{width:14px;height:14px}
+button.toggle.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+button:active{transform:scale(.94);transition:transform 120ms ease-out}
+input[type=text],select,textarea{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+textarea{resize:none;overflow:hidden;line-height:1.45}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line)}
+.title-input{width:220px;font-weight:600;border-color:transparent}
+.title-input:hover{border-color:var(--line)}
+.status{font-size:12px;color:var(--muted);white-space:nowrap}
+.status.warn{color:#d98a00}
+.spacer{flex:1}
+
+/* layout */
+.app{display:grid;grid-template-columns:var(--inv-w) 6px minmax(0,1fr);min-height:0;transition:grid-template-columns .18s}
+.app.folded{grid-template-columns:0 0 minmax(0,1fr)}
+.inv{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0}
+.app.folded .inv{visibility:hidden}
+/* The gutter between the inventory and the stage is the handle that drags the
+   inventory width. It carries the divider line and turns accent colored only
+   while it is hovered, focused or dragged. */
+.gutter{position:relative;cursor:col-resize;touch-action:none;outline:none;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}
+.gutter::before{content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px}
+.gutter::after{content:"";position:absolute;top:0;bottom:0;left:2px;width:2px;background:var(--accent);opacity:0;transition:opacity .12s}
+.gutter:hover::after,.gutter:focus-visible::after,body.resizing .gutter::after{opacity:1}
+.app.folded .gutter{visibility:hidden;cursor:default}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing .app{transition:none}
+.inv.drop-active{box-shadow:inset 0 0 0 2px var(--accent-soft)}
+.inv-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:10px 12px 6px;background:var(--panel);font-weight:600}
+.inv-head .count{font-weight:400;color:var(--muted);font-size:11.5px}
+.inv-head button{margin-left:auto}
+.stage{position:relative;overflow:auto;padding:16px}
+button.unfold{position:sticky;left:0;top:0;float:left;z-index:3;display:none;margin:0 0 8px;background:#fff;border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.app.folded .unfold{display:inline-flex}
+
+/* inventory */
+.grp{padding:6px 8px 2px}
+.grp-h{display:flex;align-items:center;gap:6px;padding:6px 4px;font-size:12px;color:var(--muted);font-weight:600}
+.grp-h .cnt{font-weight:400}
+.grp-h .tools{margin-left:auto;display:none;gap:2px}
+.grp:hover .grp-h .tools{display:flex}
+.grp-h b{color:var(--text);font-size:12.5px;outline:none;border-radius:4px;padding:1px 4px;min-width:20px}
+.grp-h b:focus{box-shadow:0 0 0 1px var(--accent);background:#fff}
+.grp-h b:empty::before{content:"分区名";color:#b4b9c2;font-weight:400}
+.grp-drop{display:none;margin:2px 0 6px;border:2px dashed var(--accent);border-radius:8px;background:#eef3ff;color:var(--accent);font-size:11.5px;text-align:center;padding:12px 0}
+body.drag-card .grp-drop{display:block}
+.item{position:relative;margin:4px 0 8px;padding:7px 8px 7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:grab}
+.item.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.item.dragging{opacity:.4}
+.item.drop-above{box-shadow:0 -2px 0 var(--accent)}
+.item.drop-below{box-shadow:0 2px 0 var(--accent)}
+.item .it-h{display:flex;align-items:flex-start;gap:6px}
+.item .t{font-weight:600;font-size:13px;flex:1;word-break:break-word}
+.item .t:empty::before{content:"未命名卡片";color:#b4b9c2;font-weight:400}
+.item .state{font-size:10.5px;padding:0 6px;border-radius:999px;line-height:16px;flex:none;margin-top:2px}
+.item .state.in{background:#dcfce7;color:#15803d}
+.item .state.out{background:#f3f4f6;color:#6b7280}
+.item .it-m{display:flex;align-items:center;gap:6px;margin-top:2px}
+.item .meta{color:#6b7280;font-size:11.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.off .t,.item.off .meta{color:#9ca3af}
+.handle{color:#b4b9c2;cursor:grab;user-select:none;flex:none;line-height:0}
+.handle svg{width:12px;height:12px}
+.editor{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;cursor:default}
+.fld{margin-bottom:7px}
+.fld label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.row2{display:grid;grid-template-columns:84px 1fr;gap:4px}
+.ln{display:flex;gap:5px;align-items:flex-start;margin-bottom:4px}
+.ln-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ln textarea{width:100%;font-size:12.5px;padding:4px 7px}
+.ln input.tags{font-size:12px;padding:2px 7px;color:#3f3f46}
+.ln .lh{margin-top:4px}
+.ln.drop-above{box-shadow:0 -2px 0 var(--accent)}
+.ln.drop-below{box-shadow:0 2px 0 var(--accent)}
+.ln-tools{display:none;gap:1px;margin-top:3px}
+.ln:hover .ln-tools{display:flex}
+.ln-tools button{padding:0 5px;font-size:11px;line-height:18px;border-radius:4px}
+.ln-tools button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* prototype page: the same fonts, sizes and rhythm as typst/chicv.typ, so the
+   page reads like the compiled resume. Cards are invisible at rest and only
+   show an outline on hover, while dragging, or while being edited. */
+.page{--pt:39.6px;--nm:43.95px;--sm:9.44px;--sp:1.13px;--h2:20.77px;--sb:1.74px;--lh:20.77px;width:210mm;max-width:100%;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06);padding:var(--pt) .9cm 1.3cm;font:11pt/var(--lh) "Hiragino Sans GB","Avenir Next",sans-serif;text-align:justify;text-autospace:normal;color:#000}
+.p-head{cursor:text}
+.p-head .nm{font-size:22pt;font-weight:300;line-height:var(--nm)}
+.p-head .ct{line-height:var(--lh)}
+.p-head .ico{display:inline-block;width:10pt;height:10pt;vertical-align:-1.5px;text-align:center}
+.p-head .ico svg{width:10pt;height:10pt}
+.p-head .sep{margin:0 3px}
+.p-head .u{text-decoration:underline;text-underline-offset:2px}
+.p-head input,.p-head select{width:auto;padding:0 3px;border-color:transparent;background:transparent;font:inherit;line-height:inherit;border-radius:3px}
+.p-head input:hover,.p-head select:hover{border-color:var(--line)}
+.p-head input:focus,.p-head select:focus{border-color:var(--accent);background:#fff;outline:none}
+.p-head .nm input{font-weight:300}
+.p-head .nm input:first-child{width:6.5em}
+.p-head .nm input:last-child{width:11em}
+.p-head .contact{display:grid;grid-template-columns:112px 16em 1fr 22px;gap:4px;align-items:center;margin:2px 0}
+.p-head .contact select{font-size:12px;padding:1px 3px}
+.p-head .contact input{font-size:13px;padding:1px 3px}
+.p-head .hint{font-size:12px;color:var(--muted);margin-top:2px}
+.sec{margin-top:var(--sm);border-top:1.33px solid #888;padding-top:var(--sp)}
+.sec h2{margin:0 0 var(--sb);font-size:12pt;font-weight:300;line-height:var(--h2)}
+.sec.empty{display:none}
+body.drag-card .sec.empty{display:block}
+.sec-drop{display:none;margin:0 0 8px;border:2px dashed var(--accent);border-radius:10px;background:#eef3ff;color:var(--accent);font-size:11.5px;text-align:center;padding:14px 0}
+body.drag-card .sec-drop{display:block}
+.pcard{position:relative;cursor:grab;border-radius:6px}
+.pcard + .pcard{margin-top:8.33px}
+.pcard:hover,body.drag-card .pcard{outline:1px solid #c9d2e3;outline-offset:5px}
+.pcard.on{outline:2px solid var(--accent)!important;outline-offset:5px}
+.pcard.dragging{opacity:.4}
+.pcard.drop-above{box-shadow:0 -2px 0 var(--accent)}
+.pcard.drop-below{box-shadow:0 2px 0 var(--accent)}
+.pcard-h{display:flex;justify-content:space-between;gap:8px;line-height:var(--lh)}
+.pcard-h .t{font-weight:700}
+.pcard-h .t a{color:inherit;text-decoration:none;margin-left:4px}
+.pcard-h .t a svg{width:10pt;height:10pt;vertical-align:-1.5px}
+.pcard-h .d{white-space:nowrap;text-align:right}
+.pcard-s{display:flex;justify-content:space-between;gap:8px;line-height:var(--lh)}
+.prow{position:relative;padding-left:15px;line-height:var(--lh)}
+.prow::before{content:"•";position:absolute;left:0;font-family:"Avenir Next",sans-serif}
+.prow .tags{font-weight:700}
+.pcard .tools{position:absolute;right:0;top:-11px;display:none;gap:3px;z-index:3}
+.pcard:hover .tools,.pcard.on .tools{display:flex}
+.pcard .tools button{background:#fff;border-color:var(--line);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.empty-page{color:var(--muted);font-size:12.5px;padding:40px 0;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:9;max-width:70vw;padding:8px 14px;border-radius:8px;background:#1f2329;color:#fff;font-size:13px;opacity:0;pointer-events:none;transform:translate(-50%,20px);transition:.18s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--danger)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button id="foldBtn" class="toggle icon" data-icon="panel-left" title="收起或展开卡片存货" aria-label="收起或展开卡片存货"></button>
+  <input id="docTitle" class="title-input" type="text" title="方案名称" aria-label="方案名称">
+  <span id="status" class="status"></span>
+  <div class="spacer"></div>
+  <button id="btnUndo" class="icon" data-icon="undo-2" title="撤销，快捷键 Cmd+Z" aria-label="撤销"></button>
+  <button id="btnExportTypst" class="icon" data-icon="code" title="导出 Typst" aria-label="导出 Typst"></button>
+  <button id="btnExportPdf" class="primary icon" data-icon="download" title="导出 PDF" aria-label="导出 PDF"></button>
+</header>
+<main class="app" id="app">
+  <aside class="inv" id="inv">
+    <div class="inv-head"><span>卡片存货</span><button id="foldBtn2" class="icon small" data-icon="panel-left-close" title="收起卡片存货" aria-label="收起卡片存货"></button></div>
+    <div id="invList"></div>
+  </aside>
+  <div class="gutter" id="gutter" role="separator" aria-orientation="vertical" aria-label="拖动调整卡片存货的宽度，双击恢复默认" tabindex="0" title="拖动调整宽度，双击恢复默认"></div>
+  <section class="stage" id="stage">
+    <button id="unfoldBtn" class="unfold icon small" data-icon="panel-left-open" title="展开卡片存货" aria-label="展开卡片存货"></button>
+    <div class="page" id="page"><div id="phead"></div><div id="pageBody"></div></div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script type="application/json" id="seed">
+{
+  "meta": {
+    "title": "张羽丰-简历",
+    "updated": "2026-12-20"
+  },
+  "basics": {
+    "name": "张羽丰",
+    "nameEn": "Yufeng Zhang",
+    "contacts": [
+      {
+        "id": "contact-email",
+        "icon": "envelope",
+        "label": "yufengzhang483@gmail.com",
+        "url": ""
+      },
+      {
+        "id": "contact-github",
+        "icon": "github",
+        "label": "github.com/Code-MonkeyZhang",
+        "url": "https://github.com/Code-MonkeyZhang"
+      },
+      {
+        "id": "contact-linkedin",
+        "icon": "linkedin",
+        "label": "linkedin.com/in/yufeng-zhang-9b8183269",
+        "url": "https://www.linkedin.com/in/yufeng-zhang-9b8183269"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "education",
+      "title": "教育背景",
+      "entries": [
+        {
+          "id": "psu",
+          "title": "宾夕法尼亚州立大学",
+          "range": "2024年5月",
+          "org": "计算机科学工学学士 | GPA 3.10",
+          "location": "美国 宾夕法尼亚州 州立大学",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "工作经历",
+      "entries": [
+        {
+          "id": "fitopia",
+          "title": "联合创始人与软件开发工程师",
+          "range": "2024年11月 - 至今",
+          "org": "Fitopia",
+          "location": "宾夕法尼亚州 匹兹堡",
+          "bullets": [
+            {
+              "id": "fitopia-1",
+              "text": "联合创立由 5 人组成的初创团队，从零到一推出 AI 健身产品 Demo 并上线AppStore。产品结合端侧运动动作识别与游戏化设计，帮助用户养成习惯、跟踪进度、评估动作质量并提升训练体验。吸引 800+ 初始用户"
+            },
+            {
+              "id": "fitopia-2",
+              "text": "负责产品iOS前端的开发，使用Figma设计UI界面，使用Swift和UIkit实现包括前置摄像头的运动动作检测，运动状态自动识别和激励语音的状态机，以及CoreData用户数据管理等核心功能。"
+            },
+            {
+              "id": "fitopia-3",
+              "text": "使用Figma与团队设计落地页；进行早期市场调研、用户访谈与社交媒体推广。"
+            }
+          ]
+        },
+        {
+          "id": "perflection",
+          "title": "软件工程师实习生",
+          "range": "2024年10月 - 2024年12月",
+          "org": "Perflection AI",
+          "location": "宾夕法尼亚州 匹兹堡",
+          "bullets": [
+            {
+              "id": "perflection-1",
+              "text": "参与初创公司AI运动产品demo的开发。在从视频中重建3D人体模型的项目中，针对 PyMaf-X 预测的抖动与错位问题，编写工具可视化关节数据的时间方差以分析抖动成因，最终在轴角数据上实现方差加权样条平滑方法，在保持极低延迟的同时将抖动降低约 40%。"
+            }
+          ]
+        },
+        {
+          "id": "ta",
+          "title": "本科助教",
+          "range": "2022年8月 - 2023年7月",
+          "org": "宾夕法尼亚州立大学 工程学院",
+          "location": "宾夕法尼亚州",
+          "bullets": [
+            {
+              "id": "ta-1",
+              "text": "担任课程 CMPEN 331《计算机组成与设计》助教，重点讲授流水线 CPU 的 Verilog 设计与 MIPS 指令集。"
+            },
+            {
+              "id": "ta-2",
+              "text": "每周组织答疑与复习课，面向 80+ 学生讲解 CPU 流水线、冒险处理、MIPS 汇编编程等难点。",
+              "tags": "MIPS, Verilog"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "awards",
+      "title": "奖项和经历",
+      "entries": [
+        {
+          "id": "robomaster",
+          "title": "RoboMaster机甲大师",
+          "range": "2021年8月 - 2024年5月",
+          "org": "RoboX 俱乐部 | 计算机视觉组负责人",
+          "location": "宾夕法尼亚州",
+          "link": {
+            "icon": "github",
+            "url": "https://github.com/Code-MonkeyZhang/Standard-Robot"
+          },
+          "bullets": [
+            {
+              "id": "robomaster-1",
+              "text": "负责履带式机器人视觉与嵌入式系统开发，在 NVIDIA Jetson Orin 与 STM32 上实现指定目标的自主瞄准与发射，集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测；在移动目标场景下 50 次发射的命中率提升至最高 93%。"
+            },
+            {
+              "id": "robomaster-2",
+              "text": "组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，多次在全国机器人竞赛中获奖。"
+            }
+          ],
+          "included": false
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "title": "开源与项目",
+      "entries": [
+        {
+          "id": "persona",
+          "title": "Persona Agent",
+          "range": "2026年2月 - 至今",
+          "org": "开源",
+          "location": "",
+          "link": {
+            "icon": "github",
+            "url": "https://github.com/Code-MonkeyZhang/persona-agent"
+          },
+          "bullets": [
+            {
+              "id": "persona-1",
+              "text": "结合 AI 角色扮演的开源 Personal Agent，提供 macOS、Windows、iOS、Android 全平台客户端"
+            },
+            {
+              "id": "persona-2",
+              "text": "角色支持自定义性格、立绘、背景与专属声线，随对话情绪自动切换表情，聊天与立绘界面自由切换"
+            },
+            {
+              "id": "persona-3",
+              "text": "手机扫码远程直连桌面端，不受局域网限制，消息与状态多端实时同步"
+            },
+            {
+              "id": "persona-4",
+              "text": "独立的人设上下文与长期记忆系统，上下文自动压缩，配可视化记忆管理页"
+            },
+            {
+              "id": "persona-5",
+              "text": "内置 Agent 商城，角色模板、Skill、MCP 工具与 Agent App 一键安装，可接入网易云音乐、Notion、GitHub 等服务"
+            },
+            {
+              "id": "persona-6",
+              "text": "2026年4月发布首个公开版本，持续迭代至 v1.22，iOS 版已上架 App Store",
+              "tags": "Electron, React Native, TypeScript, Cloudflare Tunnel"
+            }
+          ],
+          "included": false
+        },
+        {
+          "id": "mcp-tools",
+          "title": "MCP工具集",
+          "range": "2025年10月 - 至今",
+          "org": "cloud-music-mcp · ticktick-mcp-enhanced",
+          "location": "",
+          "bullets": [
+            {
+              "id": "mcp-tools-1",
+              "text": "cloud-music-mcp：基于网易云音乐 API 的本地 MCP 工具，把 AI 接入网易云音乐，支持登录、播放与歌单自动收集，GitHub 59 star"
+            },
+            {
+              "id": "mcp-tools-2",
+              "text": "ticktick-mcp-enhanced：基于滴答清单官方 API 的本地 MCP 服务，通过 LLM 与 Agent 应用管理待办事项，GitHub 33 star",
+              "tags": "Python"
+            }
+          ],
+          "included": false
+        },
+        {
+          "id": "promptcard",
+          "title": "PromptCard",
+          "range": "2025年5月 - 至今",
+          "org": "",
+          "location": "",
+          "link": {
+            "icon": "google",
+            "url": "https://chromewebstore.google.com/detail/promptcard-llm-prompt-man/oggkdbjplfcoeikenfcopgcogedkgpef?authuser=0&hl=en"
+          },
+          "bullets": [
+            {
+              "id": "promptcard-1",
+              "text": "一款 Chrome浏览器扩展，支持在 ChatGPT、Claude、Gemini 网页界面中保存、管理并快捷插入常用提示词，显著提升用户进行提示词工程的效率。配套一个开源社区网站以共享高质量 LLM 提示词。",
+              "tags": "React, Typescript, Firebase"
+            }
+          ]
+        },
+        {
+          "id": "miniflow",
+          "title": "miniflow",
+          "range": "2024年1月 - 2024年5月",
+          "org": "",
+          "location": "",
+          "link": {
+            "icon": "github",
+            "url": "https://github.com/Code-MonkeyZhang/miniflow"
+          },
+          "bullets": [
+            {
+              "id": "miniflow-1",
+              "text": "用python从零实现的模仿 TensorFlow API 的深度学习框架，用户可自定义隐藏层并对多种超参数进行调试。实现了前向和反向传播、学习率衰减与 Adam 优化器的功能；支持基础的 MLP 与 CNN模型。在 MNIST 与 Extended MNIST 数据集上，MLP 可达 95% 与 82.82%准确率，CNN 可达 99% 与 99% 的准确率。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "技能",
+      "entries": [
+        {
+          "id": "skills",
+          "title": "",
+          "org": "",
+          "range": "",
+          "location": "",
+          "bullets": [
+            {
+              "id": "skills-1",
+              "text": "Swift, JavaScript, C++, Python, C"
+            },
+            {
+              "id": "skills-2",
+              "text": "React, UIkit, Firebase, TensorFlow, PyTorch, ROS2"
+            },
+            {
+              "id": "skills-3",
+              "text": "Docker, OpenCV, Xcode, NVIDIA Jetson, STM32, Keil5, Git workflow"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script id="pure">
+// Pure helpers shared with the build step. Nothing here touches the DOM.
+function escTypst(s) {
+  return String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n');
+}
+const TS = s => `#("${escTypst(s)}")`;
+const STR = s => `"${escTypst(s)}"`;
+const visibleBullets = e => (e.bullets || []).filter(b => b.included !== false);
+// An entry without bullets, such as the education line, is a title on its own.
+const entryVisible = e => e.included !== false && (!(e.bullets || []).length || visibleBullets(e).length > 0);
+const sectionVisible = s => (s.entries || []).some(entryVisible);
+const hasHeader = e => !!(e.title || e.org || e.range || e.location || (e.link && e.link.url));
+
+// Render the document as a Typst source file for the chicv template.
+function toTypst(doc) {
+  const out = [
+    '// Generated by web/index.html. Edit it there, or compile it with: make build',
+    `// ${doc.meta && doc.meta.title || ''}`,
+    '',
+    '#import "chicv.typ": *',
+    '',
+    '#show: chicv',
+    '',
+  ];
+  const b = doc.basics || {};
+  const heading = [b.name, b.nameEn].filter(Boolean).join(' | ');
+  if (heading) out.push(`= ${TS(heading)}`, '');
+  const parts = (b.contacts || []).filter(c => c.label).map(c => {
+    const icon = c.icon === 'link' ? 'link-icon' : (c.icon || 'link-icon');
+    return `#fa[#${icon}] ${c.url ? `#link("${escTypst(c.url)}")[${TS(c.label)}]` : TS(c.label)}`;
+  });
+  if (parts.length) out.push(parts.join(' |\n'), '');
+  for (const sec of doc.sections || []) {
+    if (!sectionVisible(sec)) continue;
+    out.push(`== ${TS(sec.title)}`, '');
+    for (const en of sec.entries || []) {
+      if (!entryVisible(en)) continue;
+      const lines = [];
+      for (const bt of visibleBullets(en)) {
+        // tags is the bold parenthetical that closes some bullets in the resume.
+        lines.push(`  - ${TS(bt.text)}${bt.tags ? ` #text(weight: "bold")[(${TS(bt.tags)})]` : ''}`);
+      }
+      if (!hasHeader(en)) {
+        out.push(...lines, '');
+        continue;
+      }
+      let tl = STR(en.title || '');
+      if (en.link && en.link.url) {
+        const ic = en.link.icon && en.link.icon !== 'link' ? en.link.icon : 'link-icon';
+        tl += ` + " " + iconlink("${escTypst(en.link.url)}", icon: ${ic})`;
+      }
+      const args = [`tl: ${tl}`];
+      if (en.range) args.push(`tr: ${STR(en.range)}`);
+      if (en.org) args.push(`bl: ${STR(en.org)}`);
+      if (en.location) args.push(`br: ${STR(en.location)}`);
+      out.push('#cventry(', ...args.map(a => `  ${a},`), ')[', ...lines, ']', '');
+    }
+  }
+  return out.join('\n');
+}
+if (typeof module !== 'undefined') module.exports = { toTypst };
+</script>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+// The server only stores saves that name the current editor build, so a tab
+// that still runs an older build cannot write its outdated document back.
+const EDITOR_BUILD = '3';
+const LS_KEY = 'resume-editor-doc-v3';
+const LS_FOLD = 'resume-editor-fold';
+const LS_INV_W = 'resume-editor-inv-w';
+const ICONS = {
+  envelope: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1.5 3.5A1.5 1.5 0 0 1 3 2h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 13 14H3a1.5 1.5 0 0 1-1.5-1.5v-9Zm1.6.5L8 7.9 12.9 4H3.1Zm9.9 1.4L8.6 9.3a1 1 0 0 1-1.2 0L3 5.9v6.6h10V5.4Z"/></svg>',
+  github: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
+  linkedin: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M13.5 1h-11A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 13.5 1ZM5.3 13H3.4V6.4h1.9V13ZM4.3 5.5a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2ZM13 13h-1.9V9.6c0-.9-.3-1.5-1.1-1.5-.6 0-1 .4-1.1.8-.1.1-.1.3-.1.5V13H6.9V6.4h1.9v.8c.3-.4.8-.9 1.8-.9 1.3 0 2.4.9 2.4 2.8V13Z"/></svg>',
+  google: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.56-3.893-8.56-8.72s3.733-8.72 8.56-8.72c2.64 0 4.507 1.04 5.907 2.41l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>',
+  link: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6.5 9.5l3-3"/><path d="M7 5l1.3-1.3a2.5 2.5 0 0 1 3.5 3.5L10.5 8.5"/><path d="M9 11l-1.3 1.3a2.5 2.5 0 0 1-3.5-3.5L5.5 7.5"/></svg>',
+};
+const icon = name => ICONS[name] || ICONS.link;
+// Stroke icon paths taken from Lucide, drawn in a 24 by 24 view box.
+const LUCIDE = {
+  'panel-left': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+  'panel-left-close': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+  'panel-left-open': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+  'undo-2': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  heading: '<path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/>',
+  'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  'chevron-up': '<path d="m18 15-6-6-6 6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+  grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+};
+const lucide = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name]}</svg>`;
+const GRIP = lucide('grip');
+// An icon button keeps its label in the tooltip instead of showing text.
+const iconBtn = (name, label, attrs = '', cls = 'small') => `<button class="icon ${cls}" ${attrs} title="${label}" aria-label="${label}">${lucide(name)}</button>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uniqueId = base => `${base}-${Date.now().toString(36)}`;
+
+let doc = null;
+let online = false;
+let editing = null;
+let undoStack = [];
+let saveTimer = null;
+let pageTimer = null;
+let dragging = null;
+let toastTimer = null;
+
+// ---- lookup ----
+const locSec = id => doc.sections.find(s => s.id === id);
+function locEntry(id) {
+  for (const s of doc.sections) {
+    const i = s.entries.findIndex(e => e.id === id);
+    if (i >= 0) return { sec: s, entry: s.entries[i], index: i };
+  }
+  return null;
+}
+const cardCount = e => (e.bullets || []).length;
+
+// ---- state changes ----
+// A focused field only becomes an undo step once something is typed in it,
+// so undo never has to step through clicks that changed nothing.
+let pendingSnapshot = null;
+let editedSinceFocus = false;
+function snapshot(text = JSON.stringify(doc)) { undoStack.push(text); if (undoStack.length > 60) undoStack.shift(); }
+function mutate(fn) { snapshot(); fn(); save(); renderAll(); }
+function undo() {
+  const prev = undoStack.pop();
+  pendingSnapshot = null;
+  if (!prev) return toast('没有可撤销的操作');
+  doc = normalize(JSON.parse(prev)); editing = null; save(); renderAll();
+}
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 400); }
+async function doSave() {
+  doc.meta.updated = new Date().toISOString().slice(0, 10);
+  const text = JSON.stringify(doc, null, 2) + '\n';
+  try { localStorage.setItem(LS_KEY, text); } catch (e) { /* storage may be unavailable */ }
+  if (!online) return setStatus('未连接本地服务，修改暂存在浏览器', true);
+  setStatus('保存中…');
+  try {
+    const r = await fetch('resume.json', { method: 'PUT', headers: { 'x-editor': EDITOR_BUILD }, body: text });
+    if (!r.ok) throw new Error(await r.text());
+    setStatus('已保存');
+  } catch (e) { setStatus('保存失败：' + e.message, true); }
+}
+function setStatus(text, warn) { const n = $('#status'); n.textContent = text; n.classList.toggle('warn', !!warn); }
+function toast(text, err) {
+  const n = $('#toast'); n.textContent = text; n.classList.toggle('err', !!err); n.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => n.classList.remove('show'), err ? 6000 : 2400);
+}
+
+// ---- rendering ----
+function renderAll() { renderHead(); renderInv(); renderPage(); pendingSnapshot = null; editedSinceFocus = false; }
+// The header lives in its own container so that typing into its form never
+// re-renders the input being typed in.
+function renderHead() { $('#phead').innerHTML = headHtml(); }
+function schedulePage() { clearTimeout(pageTimer); pageTimer = setTimeout(renderPage, 120); }
+function fit(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function contactsHtml(contacts) {
+  return (contacts || []).filter(c => c.label).map(c =>
+    `<span class="ico">${icon(c.icon)}</span><span${c.url ? ` class="u" title="${esc(c.url)}"` : ''}>${esc(c.label)}</span>`).join(' | ');
+}
+// The header is not a card. It sits at the top of the page as plain text and
+// turns into inputs in place while it is being edited.
+function headHtml() {
+  const b = doc.basics;
+  if (editing !== 'basics') {
+    const heading = [b.name, b.nameEn].filter(Boolean).join(' | ');
+    const contacts = contactsHtml(b.contacts);
+    return `<div class="p-head" id="phead" title="点击修改">${heading ? `<div class="nm">${esc(heading)}</div>` : ''}${contacts ? `<div class="ct">${contacts}</div>` : ''}</div>`;
+  }
+  const names = { envelope: '邮箱图标', github: 'GitHub 图标', linkedin: 'LinkedIn 图标', link: '外链图标' };
+  return `<div class="p-head" id="phead">
+    <div class="nm"><input type="text" data-basics="name" aria-label="中文名" value="${esc(b.name)}"><span class="sep">|</span><input type="text" data-basics="nameEn" aria-label="英文名" value="${esc(b.nameEn)}"></div>
+    ${(b.contacts || []).map(c => `<div class="contact" data-cid="${esc(c.id)}">
+      <select data-contact="icon" aria-label="图标">${Object.keys(names).map(i => `<option value="${i}" ${c.icon === i ? 'selected' : ''}>${names[i]}</option>`).join('')}</select>
+      <input type="text" data-contact="label" placeholder="显示文字" value="${esc(c.label)}">
+      <input type="text" data-contact="url" placeholder="链接地址，留空则不可点击" value="${esc(c.url || '')}">
+      ${iconBtn('x', '删除这条联系方式', 'data-act="del-contact"')}
+    </div>`).join('')}${iconBtn('plus', '加一条联系方式', 'data-act="add-contact"', '')}
+    <div class="hint">点击页面其他位置结束修改</div>
+  </div>`;
+}
+function editorHtml(e) {
+  return `<div class="editor">
+    <div class="fld"><label>标题</label><input type="text" data-f="title" value="${esc(e.title)}"></div>
+    <div class="fld"><label>时间</label><input type="text" data-f="range" value="${esc(e.range)}"></div>
+    <div class="fld"><label>组织</label><input type="text" data-f="org" value="${esc(e.org)}"></div>
+    <div class="fld"><label>地点</label><input type="text" data-f="location" value="${esc(e.location)}"></div>
+    <div class="fld"><label>链接</label><div class="row2">
+      <select data-f="link.icon">${['github', 'google', 'link'].map(i => `<option value="${i}" ${((e.link || {}).icon || 'link') === i ? 'selected' : ''}>${{ github: 'GitHub', google: '商店', link: '外链' }[i]}</option>`).join('')}</select>
+      <input type="text" data-f="link.url" placeholder="https://" value="${esc((e.link || {}).url || '')}">
+    </div></div>
+    <div class="fld"><label>内容，点文字改，拖左侧手柄排序</label>
+      ${(e.bullets || []).map((b, i) => `<div class="ln" data-i="${i}" data-drop="row">
+        <span class="handle lh" draggable="true" data-row="${i}" title="拖动排序">${GRIP}</span>
+        <div class="ln-body">
+          <textarea rows="1" data-bullet="${i}" placeholder="写点什么…">${esc(b.text)}</textarea>
+          ${'tags' in b ? `<input type="text" class="tags" data-btags="${i}" placeholder="行尾加粗的括注，如 MIPS, Verilog" value="${esc(b.tags || '')}">` : ''}
+        </div>
+        <span class="ln-tools"><button data-rowact="tags" class="icon small${'tags' in b ? ' on' : ''}" title="行尾加粗的括注" aria-label="行尾加粗的括注">${lucide('bold')}</button>${iconBtn('x', '删除这一条', 'data-rowact="del"')}</span>
+      </div>`).join('')}
+      ${iconBtn('plus', '加一条内容', 'data-act="add-row"')}
+    </div>
+    <div class="btns">${iconBtn('check', '完成', 'data-act="done"', 'primary')}${iconBtn(entryVisible(e) ? 'arrow-left' : 'arrow-right', entryVisible(e) ? '从原型移出' : '放入原型', 'data-act="toggle-page"')}${iconBtn('trash-2', '删除卡片', 'data-act="del-card"', 'danger')}</div>
+  </div>`;
+}
+function itemHtml(e) {
+  const on = entryVisible(e);
+  return `<div class="item${on ? '' : ' off'}${editing === e.id ? ' on' : ''}" data-id="${esc(e.id)}" draggable="${editing === e.id ? 'false' : 'true'}">
+    <div class="it-h"><span class="handle" draggable="true" title="拖到右边的原型，或拖动排序">${GRIP}</span><span class="t">${esc(e.title || ((e.bullets || [])[0] || {}).text || '')}</span><span class="state ${on ? 'in' : 'out'}">${on ? '在原型里' : '未放入'}</span></div>
+    <div class="it-m"><span class="meta">${esc(e.range)}</span>${iconBtn(editing === e.id ? 'chevron-up' : 'pencil', editing === e.id ? '收起' : '编辑', 'data-act="edit"')}</div>
+    ${editing === e.id ? editorHtml(e) : ''}
+  </div>`;
+}
+function renderInv() {
+  const root = $('#invList');
+  const parts = [];
+  doc.sections.forEach((sec, si) => {
+    parts.push(`<div class="grp" data-sec="${esc(sec.id)}">
+      <div class="grp-h"><b contenteditable="plaintext-only" data-sec-title="${esc(sec.id)}">${esc(sec.title)}</b>
+        <span class="tools">${iconBtn('arrow-up', '分区上移', `data-act="sec-up" data-sec="${esc(sec.id)}"`)}${iconBtn('arrow-down', '分区下移', `data-act="sec-down" data-sec="${esc(sec.id)}"`)}${iconBtn('plus', '在这个分区里新建卡片', `data-act="add-card" data-sec="${esc(sec.id)}"`)}${sec.entries.length ? '' : iconBtn('trash-2', '删除分区', `data-act="del-sec" data-sec="${esc(sec.id)}"`, 'small danger')}</span>
+      </div>
+      ${sec.entries.map(itemHtml).join('')}
+      <div class="grp-drop">拖到这里，放进「${esc(sec.title)}」的末尾</div>
+    </div>`);
+  });
+  parts.push(`<div class="grp" style="padding-bottom:20px;">${iconBtn('heading', '新建分区', 'data-act="add-sec"', '')}</div>`);
+  root.innerHTML = parts.join('');
+  $$('#invList textarea').forEach(fit);
+}
+function cardHtml(e) {
+  const link = e.link && e.link.url ? `<a href="${esc(e.link.url)}" target="_blank" rel="noopener" draggable="false" title="${esc(e.link.url)}">${icon(e.link.icon)}</a>` : '';
+  const head = hasHeader(e)
+    ? `<div class="pcard-h"><span class="t">${esc(e.title)}${link}</span><span class="d">${esc(e.range)}</span></div>${e.org || e.location ? `<div class="pcard-s"><span>${esc(e.org)}</span><span>${esc(e.location)}</span></div>` : ''}`
+    : '';
+  const rows = visibleBullets(e).map(b => `<div class="prow">${esc(b.text)}${b.tags ? ` <span class="tags">(${esc(b.tags)})</span>` : ''}</div>`).join('');
+  return `<div class="pcard" data-id="${esc(e.id)}" draggable="true">
+    <div class="tools">${iconBtn('arrow-left', '移出原型，回到卡片存货', 'data-act="remove"')}${iconBtn('arrow-up', '上移', 'data-act="up"')}${iconBtn('arrow-down', '下移', 'data-act="down"')}</div>
+    ${head}${rows}
+  </div>`;
+}
+function renderPage() {
+  const parts = [];
+  let any = false;
+  for (const sec of doc.sections) {
+    if (!sec.entries.length) continue;
+    const cards = sec.entries.filter(entryVisible);
+    any = any || cards.length > 0;
+    parts.push(`<div class="sec${cards.length ? '' : ' empty'}" data-sec="${esc(sec.id)}">
+      <h2>${esc(sec.title)}</h2>
+      ${cards.map(cardHtml).join('')}
+      <div class="sec-drop" data-sec="${esc(sec.id)}">放到「${esc(sec.title)}」末尾</div>
+    </div>`);
+  }
+  if (!any) parts.push('<div class="empty-page">在左边点卡片上的铅笔图标修改内容，把卡片拖到这里拼成简历。</div>');
+  $('#pageBody').innerHTML = parts.join('');
+  if (editing && editing !== 'basics') $$('#page .pcard').forEach(n => n.classList.toggle('on', n.dataset.id === editing));
+}
+function openEditor(id) {
+  editing = editing === id ? null : id;
+  renderAll();
+  // The header is edited in place on the page, so opening it leaves the panel as it is.
+  if (editing === 'basics') {
+    const input = $('#phead input[data-basics="name"]');
+    if (input) { input.focus(); input.select(); }
+  } else if (editing) {
+    if ($('#app').classList.contains('folded')) setFold(false);
+    const item = $(`#invList .item[data-id="${CSS.escape(id)}"]`);
+    if (item) item.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+// ---- fold ----
+function setFold(folded) {
+  $('#app').classList.toggle('folded', folded);
+  $('#foldBtn').classList.toggle('on', !folded);
+  try { localStorage.setItem(LS_FOLD, folded ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+$('#foldBtn').onclick = () => setFold(!$('#app').classList.contains('folded'));
+$('#foldBtn2').onclick = () => setFold(true);
+$('#unfoldBtn').onclick = () => setFold(false);
+
+// ---- inventory width ----
+// The width is the --inv-w variable that lays out the grid, so the stage
+// reflows around it. It is clamped to a minimum and to whatever still leaves
+// the page its full A4 width in the stage.
+const INV_DEFAULT = 292, INV_MIN = 220, STAGE_SPACE = 32 + 6;
+const A4_WIDTH = 210 * 96 / 25.4;
+let invW = INV_DEFAULT;
+const invClamp = w => Math.max(INV_MIN, Math.min(Math.floor(window.innerWidth - A4_WIDTH - STAGE_SPACE), Math.round(w)));
+function setInvWidth(w, persist) {
+  invW = Math.round(w);
+  document.documentElement.style.setProperty('--inv-w', `${invClamp(invW)}px`);
+  if (!persist) return;
+  try { localStorage.setItem(LS_INV_W, String(invClamp(invW))); } catch (e) { /* ignore */ }
+}
+const gutter = $('#gutter');
+let invDrag = null;
+gutter.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  // Cancelling pointerdown keeps the drag from selecting text on the page.
+  e.preventDefault();
+  invDrag = e.clientX - invClamp(invW);
+  gutter.setPointerCapture(e.pointerId);
+  gutter.focus();
+  document.body.classList.add('resizing');
+});
+gutter.addEventListener('pointermove', e => { if (invDrag !== null) setInvWidth(e.clientX - invDrag); });
+const endInvDrag = e => {
+  if (invDrag === null) return;
+  invDrag = null;
+  document.body.classList.remove('resizing');
+  if (gutter.hasPointerCapture(e.pointerId)) gutter.releasePointerCapture(e.pointerId);
+  setInvWidth(invW, true);
+};
+gutter.addEventListener('pointerup', endInvDrag);
+gutter.addEventListener('pointercancel', endInvDrag);
+gutter.addEventListener('dblclick', () => setInvWidth(INV_DEFAULT, true));
+gutter.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setInvWidth(invClamp(invW) + (e.key === 'ArrowLeft' ? -16 : 16), true); }
+  if (e.key === 'Home') { e.preventDefault(); setInvWidth(INV_DEFAULT, true); }
+});
+window.addEventListener('resize', () => setInvWidth(invW));
+
+// ---- actions ----
+function runAction(act, node) {
+  const host = node.closest('.item') || node.closest('.pcard');
+  const id = host ? host.dataset.id : null;
+  const L = () => locEntry(id);
+  switch (act) {
+    case 'edit': openEditor(id); break;
+    case 'done': editing = null; renderInv(); renderPage(); break;
+    case 'toggle-page': mutate(() => { const { entry } = L(); entry.included = entryVisible(entry) ? false : true; }); break;
+    case 'del-card': { const { entry } = L(); if (!confirm(`删除卡片「${entry.title || '未命名'}」和它的全部内容？`)) break; mutate(() => { const l = L(); l.sec.entries.splice(l.index, 1); editing = null; }); break; }
+    case 'add-row': mutate(() => { L().entry.bullets.push({ id: uniqueId(id), text: '' }); }); { const t = $(`#invList .item[data-id="${CSS.escape(id)}"] textarea:last-of-type`); if (t) { t.focus(); fit(t); } break; }
+    case 'add-card': { const sid = node.dataset.sec; const nid = uniqueId('card'); mutate(() => { locSec(sid).entries.push({ id: nid, title: '', org: '', range: '', location: '', bullets: [] }); }); editing = nid; renderInv(); renderPage(); { const inp = $(`#invList .item[data-id="${nid}"] input[data-f="title"]`); if (inp) inp.focus(); } break; }
+    case 'add-sec': { const nid = uniqueId('sec'); mutate(() => { doc.sections.push({ id: nid, title: '', entries: [] }); }); { const b = $(`#invList b[data-sec-title="${nid}"]`); if (b) b.focus(); } break; }
+    case 'del-sec': { const s = locSec(node.dataset.sec); mutate(() => { doc.sections.splice(doc.sections.indexOf(s), 1); }); break; }
+    case 'sec-up': case 'sec-down': { const s = locSec(node.dataset.sec); const i = doc.sections.indexOf(s); const j = act === 'sec-up' ? i - 1 : i + 1; if (j < 0 || j >= doc.sections.length) break; mutate(() => { doc.sections.splice(i, 1); doc.sections.splice(j, 0, s); }); break; }
+    case 'remove': { mutate(() => { L().entry.included = false; }); break; }
+    case 'up': case 'down': { const l = L(); const j = l.index + (act === 'up' ? -1 : 1); if (j < 0 || j >= l.sec.entries.length) break; mutate(() => { const [e] = l.sec.entries.splice(l.index, 1); l.sec.entries.splice(j, 0, e); }); break; }
+    case 'add-contact': mutate(() => { doc.basics.contacts.push({ id: uniqueId('contact'), icon: 'link', label: '', url: '' }); }); { const t = $$('#phead input[data-contact="label"]').pop(); if (t) t.focus(); break; }
+    case 'del-contact': { const cid = node.closest('[data-cid]').dataset.cid; mutate(() => { doc.basics.contacts = doc.basics.contacts.filter(c => c.id !== cid); }); break; }
+  }
+}
+function runRowAction(act, node) {
+  const item = node.closest('.item');
+  const id = item.dataset.id;
+  const i = Number(node.closest('.ln').dataset.i);
+  const b = () => locEntry(id).entry.bullets[i];
+  if (act === 'del') mutate(() => { const l = locEntry(id); l.entry.bullets.splice(i, 1); });
+  else if (act === 'tags') {
+    const has = 'tags' in b();
+    mutate(() => { if (has) delete b().tags; else b().tags = ''; });
+    if (!has) { const t = $(`#invList .item[data-id="${CSS.escape(id)}"] input[data-btags="${i}"]`); if (t) t.focus(); }
+  }
+}
+
+// ---- drag and drop ----
+function clearIndicators() { $$('.drop-above,.drop-below,.drop-active').forEach(n => n.classList.remove('drop-above', 'drop-below', 'drop-active')); }
+function posOf(e, n) { const r = n.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 ? 'above' : 'below'; }
+function dropTarget(e) {
+  if (!dragging) return null;
+  const point = e.target instanceof Element ? e.target : null;
+  if (!point) return null;
+  if (dragging.kind === 'row') {
+    const ln = point.closest('.ln[data-drop="row"]');
+    if (!ln || !ln.closest('.item') || ln.closest('.item').dataset.id !== dragging.id) return null;
+    return { type: 'row', index: Number(ln.dataset.i), el: ln, pos: posOf(e, ln) };
+  }
+  const card = point.closest('.pcard');
+  if (card) return card.dataset.id === dragging.id ? null : { type: 'page-card', id: card.dataset.id, el: card, pos: posOf(e, card) };
+  const secDrop = point.closest('.sec-drop');
+  if (secDrop) return { type: 'sec', sec: secDrop.dataset.sec, el: secDrop };
+  const sec = point.closest('.sec');
+  if (sec) return { type: 'sec', sec: sec.dataset.sec, el: sec };
+  const item = point.closest('#invList .item[data-id]');
+  if (item) return item.dataset.id === dragging.id ? null : { type: 'inv-item', id: item.dataset.id, el: item, pos: posOf(e, item) };
+  const grpDrop = point.closest('.grp-drop');
+  if (grpDrop) return { type: 'inv-grp', sec: grpDrop.closest('.grp').dataset.sec, el: grpDrop };
+  const grp = point.closest('#invList .grp[data-sec]');
+  if (grp) return { type: 'inv-grp', sec: grp.dataset.sec, el: grp };
+  if (point.closest('#inv')) return { type: 'inv', el: $('#inv') };
+  return null;
+}
+function handleDrop(t, p) {
+  const src = locEntry(p.id);
+  if (!src) return;
+  const [entry] = src.sec.entries.splice(src.index, 1);
+  const place = (sec, index, included) => { sec.entries.splice(Math.max(0, Math.min(index, sec.entries.length)), 0, entry); if (included !== undefined) entry.included = included; };
+  if (t.type === 'page-card') {
+    const dst = locEntry(t.id);
+    place(dst.sec, dst.index + (t.pos === 'below' ? 1 : 0), true);
+  } else if (t.type === 'sec') {
+    const sec = locSec(t.sec);
+    place(sec, sec.entries.length, true);
+  } else if (t.type === 'inv-item') {
+    const dst = locEntry(t.id);
+    place(dst.sec, dst.index + (t.pos === 'below' ? 1 : 0), p.from === 'page' ? false : undefined);
+  } else if (t.type === 'inv-grp') {
+    const sec = locSec(t.sec);
+    place(sec, sec.entries.length, p.from === 'page' ? false : undefined);
+  } else if (t.type === 'inv') {
+    if (p.from === 'page') entry.included = false;
+    place(src.sec, src.index, undefined);
+  } else {
+    place(src.sec, src.index, undefined);
+  }
+  mutate(() => {});
+  if (editing === entry.id) renderInv();
+}
+function handleRowDrop(t, p) {
+  const entry = locEntry(p.id).entry;
+  mutate(() => {
+    const [b] = entry.bullets.splice(p.index, 1);
+    const j = t.index + (t.pos === 'below' ? 1 : 0);
+    entry.bullets.splice(j > p.index ? j - 1 : j, 0, b);
+  });
+}
+document.addEventListener('dragstart', e => {
+  const n = e.target instanceof Element ? e.target : null;
+  if (!n) return;
+  const handle = n.closest('[data-row]');
+  let card = n.closest('.pcard');
+  if (!card && (n.matches('#invList .item') || n.matches('#invList .it-h .handle'))) card = n.closest('#invList .item');
+  if (handle) {
+    const item = handle.closest('.item');
+    dragging = { kind: 'row', id: item.dataset.id, index: Number(handle.dataset.row) };
+  } else if (card) {
+    dragging = { kind: 'card', id: card.dataset.id, from: card.classList.contains('pcard') ? 'page' : 'inv' };
+    document.body.classList.add('drag-card');
+  } else return;
+  e.dataTransfer.setData('text/plain', dragging.id);
+  e.dataTransfer.effectAllowed = 'move';
+  requestAnimationFrame(() => n.classList.add('dragging'));
+});
+document.addEventListener('dragend', () => {
+  dragging = null;
+  document.body.classList.remove('drag-card');
+  $$('.dragging').forEach(n => n.classList.remove('dragging'));
+  clearIndicators();
+});
+document.addEventListener('dragover', e => {
+  if (!dragging) return;
+  const t = dropTarget(e);
+  if (!t) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  clearIndicators();
+  t.el.classList.add(t.pos ? `drop-${t.pos}` : 'drop-active');
+});
+document.addEventListener('drop', e => {
+  if (!dragging) return;
+  const t = dropTarget(e);
+  if (!t) return;
+  e.preventDefault();
+  clearIndicators();
+  const p = dragging;
+  dragging = null;
+  document.body.classList.remove('drag-card');
+  $$('.dragging').forEach(n => n.classList.remove('dragging'));
+  if (p.kind === 'row') handleRowDrop(t, p); else handleDrop(t, p);
+});
+
+// ---- events ----
+document.addEventListener('click', e => {
+  const target = e.target instanceof Element ? e.target : null;
+  if (!target) return;
+  // The header form closes when the click lands anywhere else on the page.
+  if (editing === 'basics' && !target.closest('#phead')) { editing = null; renderAll(); }
+  if (target.closest('#phead') && editing !== 'basics') { openEditor('basics'); return; }
+  const rowAct = target.closest('[data-rowact]');
+  if (rowAct) { e.stopPropagation(); runRowAction(rowAct.dataset.rowact, rowAct); return; }
+  const act = target.closest('[data-act]');
+  if (act) { e.stopPropagation(); runAction(act.dataset.act, act); return; }
+  const card = target.closest('.pcard');
+  if (card && !target.closest('a')) { openEditor(card.dataset.id); return; }
+  const item = target.closest('#invList .item');
+  if (item && !target.closest('.editor, button, input, textarea, select')) {
+    $$('#invList .item.on').forEach(n => n.classList.remove('on'));
+    item.classList.add('on');
+    return;
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!editedSinceFocus && pendingSnapshot) snapshot(pendingSnapshot);
+  pendingSnapshot = null; editedSinceFocus = true;
+  const item = t.closest('.item');
+  if (t.dataset.bullet !== undefined && item) {
+    const entry = locEntry(item.dataset.id).entry;
+    entry.bullets[Number(t.dataset.bullet)].text = t.value;
+    fit(t); save(); schedulePage(); return;
+  }
+  if (t.dataset.btags !== undefined && item) {
+    locEntry(item.dataset.id).entry.bullets[Number(t.dataset.btags)].tags = t.value;
+    save(); schedulePage(); return;
+  }
+  if (t.dataset.f && item) {
+    const entry = locEntry(item.dataset.id).entry;
+    const [a, b] = t.dataset.f.split('.');
+    if (b) { entry.link = entry.link || { icon: 'link', url: '' }; entry.link[b] = t.value; if (b === 'url' && !t.value) delete entry.link; }
+    else entry[a] = t.value;
+    const meta = item.querySelector('.meta');
+    if (meta) meta.textContent = entry.range;
+    save(); schedulePage(); return;
+  }
+  if (t.dataset.basics) { doc.basics[t.dataset.basics] = t.value; save(); schedulePage(); return; }
+  if (t.dataset.contact) {
+    const contact = doc.basics.contacts.find(c => c.id === t.closest('[data-cid]').dataset.cid);
+    contact[t.dataset.contact] = t.value; save(); schedulePage(); return;
+  }
+  if (t.id === 'docTitle') { doc.meta.title = t.value; document.title = t.value || '简历编辑器'; save(); }
+});
+document.addEventListener('focusin', e => {
+  const t = e.target;
+  if (t.matches('.inv input, .inv textarea, .inv select, .inv b[contenteditable], #phead input, #phead select')) { pendingSnapshot = JSON.stringify(doc); editedSinceFocus = false; }
+});
+// beforeinput fires right before every real edit, which covers a focus that
+// never reported a focusin event.
+document.addEventListener('beforeinput', e => {
+  const t = e.target;
+  if (!editedSinceFocus && !pendingSnapshot && t.matches('.inv input, .inv textarea, .inv b[contenteditable], #phead input')) pendingSnapshot = JSON.stringify(doc);
+});
+document.addEventListener('focusout', e => {
+  const t = e.target;
+  if (t.matches('.inv b[contenteditable]')) {
+    const sec = locSec(t.dataset.secTitle);
+    const v = t.textContent.replace(/\s*\n+\s*/g, ' ').trim();
+    if (sec && sec.title !== v) { sec.title = v; save(); schedulePage(); }
+  }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target instanceof Element ? e.target : null;
+  if (t && e.key === 'Enter' && t.matches('.inv input[type=text]')) { e.preventDefault(); t.blur(); }
+  if (e.key === 'Escape' && editing) { editing = null; renderAll(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !(t && t.matches('.inv input, .inv textarea, #phead input'))) { e.preventDefault(); undo(); }
+});
+
+// ---- export ----
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('#btnExportTypst').onclick = async () => {
+  if (!online) return toast('导出 Typst 需要先运行 make web', true);
+  const r = await fetch('api/export/typst', { method: 'POST', body: toTypst(doc) });
+  r.ok ? toast('已写入 typst/resume.typ') : toast(await r.text(), true);
+};
+$('#btnExportPdf').onclick = async () => {
+  if (!online) return toast('导出 PDF 需要先运行 make web', true);
+  setStatus('编译中…');
+  try {
+    const r = await fetch('api/export/pdf', { method: 'POST', body: toTypst(doc) });
+    if (!r.ok) return toast('编译失败：' + await r.text(), true);
+    download(await r.blob(), `${doc.meta.title || '简历'}.pdf`);
+    setStatus('已保存');
+    toast(r.headers.get('x-typst-written') === '1'
+      ? 'PDF 已生成，同时保存为 typst/张羽丰-简历.pdf'
+      : 'PDF 已生成并保存为 typst/张羽丰-简历.pdf，手写的 typst/resume.typ 没有改动');
+  } catch (err) { toast('导出失败：' + err.message, true); setStatus('已保存'); }
+};
+$('#btnUndo').onclick = undo;
+
+// ---- init ----
+function normalize(d) {
+  d.meta = d.meta || { title: '新简历' };
+  d.basics = d.basics || { name: '', nameEn: '', contacts: [] };
+  d.basics.contacts = (d.basics.contacts || []).map((c, i) => Object.assign({ id: `contact-${i + 1}`, icon: 'link', label: '', url: '' }, c));
+  d.sections = d.sections || [];
+  for (const s of d.sections) {
+    s.entries = s.entries || [];
+    for (const e of s.entries) e.bullets = (e.bullets || []).map(b => Object.assign({}, b));
+  }
+  return d;
+}
+(async () => {
+  $$('button[data-icon]').forEach(b => { b.innerHTML = lucide(b.dataset.icon); });
+  // The stored width is applied before the first paint so the panel never
+  // animates from the default width on load.
+  try { invW = Number(localStorage.getItem(LS_INV_W)) || INV_DEFAULT; } catch (e) { /* ignore */ }
+  setInvWidth(invW);
+  let seed = null;
+  try { seed = JSON.parse($('#seed').textContent); } catch (e) { /* no seed */ }
+  let local = null;
+  try { local = localStorage.getItem(LS_KEY); } catch (e) { /* storage unavailable */ }
+  try {
+    const r = await fetch('resume.json', { cache: 'no-store' });
+    if (r.ok) { online = true; doc = normalize(await r.json()); }
+  } catch (e) { /* opened without the local server */ }
+  if (!doc) doc = normalize(local ? JSON.parse(local) : seed || { meta: { title: '新简历' }, basics: { contacts: [] }, sections: [] });
+  $('#docTitle').value = doc.meta.title || '';
+  document.title = doc.meta.title || '简历编辑器';
+  setStatus(online ? '已连接本地服务' : '未连接本地服务，修改暂存在浏览器', !online);
+  if (!online) toast('通过 make web 启动本地服务后，修改会直接写回 resume.json，也能导出 PDF', true);
+  let folded = false;
+  try { folded = localStorage.getItem(LS_FOLD) === '1'; } catch (e) { /* ignore */ }
+  setFold(folded);
+  await document.fonts.ready;
+  renderAll();
+})();
+})();
+</script>
+</body>
+</html>

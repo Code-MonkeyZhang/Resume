@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "title": "张羽丰-简历",
+    "updated": "2026-12-20"
+  },
+  "basics": {
+    "name": "张羽丰",
+    "nameEn": "Yufeng Zhang",
+    "contacts": [
+      {
+        "id": "contact-email",
+        "icon": "envelope",
+        "label": "yufengzhang483@gmail.com",
+        "url": ""
+      },
+      {
+        "id": "contact-github",
+        "icon": "github",
+        "label": "github.com/Code-MonkeyZhang",
+        "url": "https://github.com/Code-MonkeyZhang"
+      },
+      {
+        "id": "contact-linkedin",
+        "icon": "linkedin",
+        "label": "linkedin.com/in/yufeng-zhang-9b8183269",
+        "url": "https://www.linkedin.com/in/yufeng-zhang-9b8183269"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "education",
+      "title": "教育背景",
+      "entries": [
+        {
+          "id": "psu",
+          "title": "宾夕法尼亚州立大学",
+          "range": "2024年5月",
+          "org": "计算机科学工学学士 | GPA 3.10",
+          "location": "美国 宾夕法尼亚州 州立大学",
+          "bullets": []
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "工作经历",
+      "entries": [
+        {
+          "id": "fitopia",
+          "title": "联合创始人与软件开发工程师",
+          "range": "2024年11月 - 至今",
+          "org": "Fitopia",
+          "location": "宾夕法尼亚州 匹兹堡",
+          "bullets": [
+            {
+              "id": "fitopia-1",
+              "text": "联合创立由 5 人组成的初创团队，从零到一推出 AI 健身产品 Demo 并上线AppStore。产品结合端侧运动动作识别与游戏化设计，帮助用户养成习惯、跟踪进度、评估动作质量并提升训练体验。吸引 800+ 初始用户"
+            },
+            {
+              "id": "fitopia-2",
+              "text": "负责产品iOS前端的开发，使用Figma设计UI界面，使用Swift和UIkit实现包括前置摄像头的运动动作检测，运动状态自动识别和激励语音的状态机，以及CoreData用户数据管理等核心功能。"
+            },
+            {
+              "id": "fitopia-3",
+              "text": "使用Figma与团队设计落地页；进行早期市场调研、用户访谈与社交媒体推广。"
+            }
+          ]
+        },
+        {
+          "id": "perflection",
+          "title": "软件工程师实习生",
+          "range": "2024年10月 - 2024年12月",
+          "org": "Perflection AI",
+          "location": "宾夕法尼亚州 匹兹堡",
+          "bullets": [
+            {
+              "id": "perflection-1",
+              "text": "参与初创公司AI运动产品demo的开发。在从视频中重建3D人体模型的项目中，针对 PyMaf-X 预测的抖动与错位问题，编写工具可视化关节数据的时间方差以分析抖动成因，最终在轴角数据上实现方差加权样条平滑方法，在保持极低延迟的同时将抖动降低约 40%。"
+            }
+          ]
+        },
+        {
+          "id": "ta",
+          "title": "本科助教",
+          "range": "2022年8月 - 2023年7月",
+          "org": "宾夕法尼亚州立大学 工程学院",
+          "location": "宾夕法尼亚州",
+          "bullets": [
+            {
+              "id": "ta-1",
+              "text": "担任课程 CMPEN 331《计算机组成与设计》助教，重点讲授流水线 CPU 的 Verilog 设计与 MIPS 指令集。"
+            },
+            {
+              "id": "ta-2",
+              "text": "每周组织答疑与复习课，面向 80+ 学生讲解 CPU 流水线、冒险处理、MIPS 汇编编程等难点。",
+              "tags": "MIPS, Verilog"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "awards",
+      "title": "奖项和经历",
+      "entries": [
+        {
+          "id": "robomaster",
+          "title": "RoboMaster机甲大师",
+          "range": "2021年8月 - 2024年5月",
+          "org": "RoboX 俱乐部 | 计算机视觉组负责人",
+          "location": "宾夕法尼亚州",
+          "link": {
+            "icon": "github",
+            "url": "https://github.com/Code-MonkeyZhang/Standard-Robot"
+          },
+          "bullets": [
+            {
+              "id": "robomaster-1",
+              "text": "负责履带式机器人视觉与嵌入式系统开发，在 NVIDIA Jetson Orin 与 STM32 上实现指定目标的自主瞄准与发射，集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测；在移动目标场景下 50 次发射的命中率提升至最高 93%。"
+            },
+            {
+              "id": "robomaster-2",
+              "text": "组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，多次在全国机器人竞赛中获奖。"
+            }
+          ],
+          "included": false
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "title": "开源与项目",
+      "entries": [
+        {
+          "id": "persona",
+          "title": "Persona Agent",
+          "range": "2026年2月 - 至今",
+          "org": "开源",
+          "location": "",
+          "link": {
+            "icon": "github",
+            "url": "https://github.com/Code-MonkeyZhang/persona-agent"
+          },
+          "bullets": [
+            {
+              "id": "persona-1",
+              "text": "结合 AI 角色扮演的开源 Personal Agent，提供 macOS、Windows、iOS、Android 全平台客户端"
+            },
+            {
+              "id": "persona-2",
+              "text": "角色支持自定义性格、立绘、背景与专属声线，随对话情绪自动切换表情，聊天与立绘界面自由切换"
+            },
+            {
+              "id": "persona-3",
+              "text": "手机扫码远程直连桌面端，不受局域网限制，消息与状态多端实时同步"
+            },
+            {
+              "id": "persona-4",
+              "text": "独立的人设上下文与长期记忆系统，上下文自动压缩，配可视化记忆管理页"
+            },
+            {
+              "id": "persona-5",
+              "text": "内置 Agent 商城，角色模板、Skill、MCP 工具与 Agent App 一键安装，可接入网易云音乐、Notion、GitHub 等服务"
+            },
+            {
+              "id": "persona-6",
+              "text": "2026年4月发布首个公开版本，持续迭代至 v1.22，iOS 版已上架 App Store",
+              "tags": "Electron, React Native, TypeScript, Cloudflare Tunnel"
+            }
+          ],
+          "included": false
+        },
+        {
+          "id": "mcp-tools",
+          "title": "MCP工具集",
+          "range": "2025年10月 - 至今",
+          "org": "cloud-music-mcp · ticktick-mcp-enhanced",
+          "location": "",
+          "bullets": [
+            {
+              "id": "mcp-tools-1",
+              "text": "cloud-music-mcp：基于网易云音乐 API 的本地 MCP 工具，把 AI 接入网易云音乐，支持登录、播放与歌单自动收集，GitHub 59 star"
+            },
+            {
+              "id": "mcp-tools-2",
+              "text": "ticktick-mcp-enhanced：基于滴答清单官方 API 的本地 MCP 服务，通过 LLM 与 Agent 应用管理待办事项，GitHub 33 star",
+              "tags": "Python"
+            }
+          ],
+          "included": false
+        },
+        {
+          "id": "promptcard",
+          "title": "PromptCard",
+          "range": "2025年5月 - 至今",
+          "org": "",
+          "location": "",
+          "link": {
+            "icon": "google",
+            "url": "https://chromewebstore.google.com/detail/promptcard-llm-prompt-man/oggkdbjplfcoeikenfcopgcogedkgpef?authuser=0&hl=en"
+          },
+          "bullets": [
+            {
+              "id": "promptcard-1",
+              "text": "一款 Chrome浏览器扩展，支持在 ChatGPT、Claude、Gemini 网页界面中保存、管理并快捷插入常用提示词，显著提升用户进行提示词工程的效率。配套一个开源社区网站以共享高质量 LLM 提示词。",
+              "tags": "React, Typescript, Firebase"
+            }
+          ]
+        },
+        {
+          "id": "miniflow",
+          "title": "miniflow",
+          "range": "2024年1月 - 2024年5月",
+          "org": "",
+          "location": "",
+          "link": {
+            "icon": "github",
+            "url": "https://github.com/Code-MonkeyZhang/miniflow"
+          },
+          "bullets": [
+            {
+              "id": "miniflow-1",
+              "text": "用python从零实现的模仿 TensorFlow API 的深度学习框架，用户可自定义隐藏层并对多种超参数进行调试。实现了前向和反向传播、学习率衰减与 Adam 优化器的功能；支持基础的 MLP 与 CNN模型。在 MNIST 与 Extended MNIST 数据集上，MLP 可达 95% 与 82.82%准确率，CNN 可达 99% 与 99% 的准确率。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "技能",
+      "entries": [
+        {
+          "id": "skills",
+          "title": "",
+          "org": "",
+          "range": "",
+          "location": "",
+          "bullets": [
+            {
+              "id": "skills-1",
+              "text": "Swift, JavaScript, C++, Python, C"
+            },
+            {
+              "id": "skills-2",
+              "text": "React, UIkit, Firebase, TensorFlow, PyTorch, ROS2"
+            },
+            {
+              "id": "skills-3",
+              "text": "Docker, OpenCV, Xcode, NVIDIA Jetson, STM32, Keil5, Git workflow"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
