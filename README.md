@@ -1,70 +1,26 @@
-# 张羽丰 · 个人档案
+# Resume
 
-> 本文件夹是求职资料袋的「个人档案」入口，整合简历、GitHub 资料与技能画像。
+张羽丰的简历，用 Typst 排版。简历正文在 `resume.typ`，版式由 `chicv.typ` 提供，图标来自 `fontawesome.typ` 与同目录的 `FontAwesome6.otf`。
 
-## 联系方式
+## 预览
 
-| 项 | 内容 |
-|---|---|
-| 姓名 | 张羽丰 / Yufeng Zhang（英文名 Jonathan Zhang）|
-| 邮箱 | yufengzhang483@gmail.com |
-| GitHub | https://github.com/Code-MonkeyZhang |
-| LinkedIn | https://www.linkedin.com/in/yufeng-zhang-9b8183269 |
+VS Code 安装 Tinymist 扩展后打开 `resume.typ`，在命令面板执行 Tinymist: Show Preview 即可实时预览。
 
-## 教育背景
+图标字体放在仓库目录里，Tinymist 默认不会到项目目录找字体，需要在工作区的 settings.json 里把本目录加进 `tinymist.fontPaths`，否则图标显示为小方框。改完设置后执行 Reload Window 让它生效。
 
-- **宾夕法尼亚州立大学** · 计算机科学工学学士 · 2024 年 5 月毕业
-
-## 工作经历
-
-| 时间 | 角色 | 公司/单位 | 亮点 |
-|---|---|---|---|
-| 2024.11 - 至今 | 联合创始人与软件开发工程师 | Fitopia（匹兹堡）| 联合创立 5 人初创团队，从 0 到 1 推出 AI 健身产品 Demo 并上架 AppStore，吸引 800+ 初始用户；负责 iOS 前端（Swift + UIKit），实现端侧运动检测、状态机激励语音、CoreData 数据管理 |
-| 2024.10 - 2024.12 | 软件工程师实习生 | Perflection AI（匹兹堡）| 在 3D 人体重建项目中针对 PyMaf-X 抖动问题，实现方差加权样条平滑，抖动降低约 40% |
-| 2022.08 - 2023.07 | 本科助教 | 宾州州立 工程学院 | CMPEN 331《计算机组成与设计》，讲授流水线 CPU 的 Verilog 设计与 MIPS 指令集，面向 80+ 学生 |
-
-## 奖项与经历
-
-- **RoboMaster 机甲大师** · RoboX 俱乐部 CV 组负责人 · 2021.08 - 2024.05
-  - 履带式机器人视觉与嵌入式开发（Jetson Orin + STM32），移动目标命中率最高 93%
-
-## 个人项目
-
-- **PromptCard**（2025.05 - 至今）：Chrome 扩展，在 ChatGPT/Claude/Gemini 中管理提示词。技术栈 React / TypeScript / Firebase。
-  - 商店：https://chromewebstore.google.com/detail/oggkdbjplfcoeikenfcopgcogedkgpef
-- **miniflow**（2024.01 - 2024.05）：用 Python 从零实现的类 TensorFlow API 深度学习框架，支持 MLP/CNN、Adam 优化器。
-  - 仓库：https://github.com/Code-MonkeyZhang/miniflow
-
-## 技能栈
-
-- **语言**：Swift、JavaScript、C++、Python、C
-- **框架/平台**：React、UIKit、Firebase、TensorFlow、PyTorch、ROS2
-- **工具/硬件**：Docker、OpenCV、Xcode、NVIDIA Jetson、STM32、Keil5、Git workflow
-
-## 当前关注
-
-- 正在构建面向大众的个人 LLM Agent
-- 在学：Node.js、React Native、LLM Agent 架构
-
----
-
-## 文件夹结构
-
-```
-我的档案/
-├── README.md            ← 本文件（档案总览）
-├── 张羽丰-简历.pdf       ← 简历 PDF（取自 Resume 仓库 cn_full 分支）
-├── profile-readme.md    ← GitHub Profile README 原文
-└── 简历-Resume/         ← Resume 仓库完整克隆（已 gitignore，独立 git 仓库）
-    └── 分支：main / cn_full / eng_full
-```
-
-## 同步更新
-
-简历源仓库有更新时，在 `简历-Resume/` 下执行即可拉取最新：
+## 构建
 
 ```bash
-cd 我的档案/简历-Resume && git pull
+make build
+make watch
 ```
 
-如需重新导出 PDF，checkout `cn_full` 分支后取 `resume.pdf`，或用 Typst 重新编译 `resume.typ`。
+`make build` 导出 PDF，`make watch` 在保存后自动重新导出。它们实际执行的是 `typst compile --font-path . resume.typ 张羽丰-简历.pdf`，其中 `--font-path .` 负责加载仓库里的图标字体，直接运行 typst 时不要省略这个参数。
+
+## 字体
+
+版式使用 macOS 自带的 Hiragino Sans GB 与 Avenir Next，不需要另外安装字体。中文与英文都由 Hiragino Sans GB 排版，Avenir Next 只在缺字时兜底。模板原版字体是 Source Han Sans SC、Avenir Next LT Pro 与 Manrope，装好之后可以修改 `chicv.typ` 里的 `resume-fonts` 切换，不同字体的行高差别很大，切换后要重新确认简历仍然排在一页里。
+
+## 加图标
+
+`chicv.typ` 只从 `fontawesome.typ` 导入简历用到的几个图标名。要用新图标时把名字加到那一行 import 里，写法参照 `resume.typ` 里的 `#fa[#envelope]`。不要改成通配导入，`fontawesome.typ` 里的 `table`、`image`、`square`、`columns` 会覆盖 Typst 的内建函数。

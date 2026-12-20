@@ -1,4 +1,6 @@
-#import "fontawesome.typ": *
+// Import only the icons the resume uses. A wildcard import would shadow the
+// builtin table, image, square and columns functions with icon symbols.
+#import "fontawesome.typ": fa, envelope, github, linkedin, google, link-icon
 
 #let chiline() = {
   v(-3pt);
@@ -33,19 +35,21 @@
   )
 }
 
+// Hiragino Sans GB and Avenir Next ship with macOS, so the document builds
+// without installing fonts. Hiragino Sans GB has compact line metrics, which
+// keeps a one page resume on one page. The original chi-cv fonts are Source
+// Han Sans SC and Avenir Next LT Pro.
+#let resume-fonts = ("Hiragino Sans GB", "Avenir Next")
+
 #let chicv(body) = {
-  set text(font: ("Source Han Sans SC", "Avenir Next LT Pro", "Manrope"))
+  set text(font: resume-fonts, lang: "zh")
   set par(justify: true)
 
   show heading.where(
     level: 1
   ): set text(
     size: 22pt,
-    font: (
-      "Source Han Sans SC", // Source Han Sans for Chinese
-      "Avenir Next LT Pro", // original chi-cv font
-      "Manrope", // a font available in the typst environment and looks similar to Avenir
-    ),
+    font: resume-fonts,
     weight: "light",
   )
 
@@ -53,33 +57,20 @@
     level: 2
   ): it => text(
     size: 12pt,
-    font: (
-      "Source Han Sans SC",
-      "Avenir Next LT Pro",
-      "Manrope",
-    ),
+    font: resume-fonts,
     weight: "light",
     block(
       chiline() + it,
     )
   )
-  set list(indent: 0pt)
+  // Hiragino Sans GB draws its bullet as a small middle dot, so the marker
+  // takes the round bullet from Avenir Next instead.
+  set list(indent: 0pt, marker: text(font: "Avenir Next")[•])
 
   show link: it => underline(offset: 2pt, it)
   set page(
    margin: (x: 0.9cm, y: 1.3cm),
   )
-  set par(justify: true)
 
   body
-}
-
-#let today() = {
-  let month = (
-    "January", "February", "March", "April", "May", "June", "July",
-    "August", "September", "October", "November", "December",
-  ).at(datetime.today().month() - 1);
-  let day = datetime.today().day();
-  let year = datetime.today().year();
-  [#month #day, #year]
 }
