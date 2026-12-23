@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "张羽丰-简历",
-    "updated": "2026-12-20"
+    "updated": "2026-12-23"
   },
   "basics": {
     "name": "张羽丰",
@@ -81,6 +81,28 @@
           ]
         },
         {
+          "id": "robomaster",
+          "title": "RoboMaster机甲大师",
+          "range": "2021年8月 - 2024年5月",
+          "org": "RoboX 俱乐部 | 计算机视觉组负责人",
+          "location": "宾夕法尼亚州",
+          "link": {
+            "icon": "link",
+            "url": "https://github.com/Code-MonkeyZhang/Standard-Robot"
+          },
+          "bullets": [
+            {
+              "id": "robomaster-1",
+              "text": "负责履带式机器人视觉与嵌入式系统开发，在 NVIDIA Jetson Orin 与 STM32 上实现指定目标的自主瞄准与发射，集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测；在移动目标场景下 50 次发射的命中率提升至最高 93%。"
+            },
+            {
+              "id": "robomaster-2",
+              "text": "组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，多次在全国机器人竞赛中获奖。"
+            }
+          ],
+          "included": true
+        },
+        {
           "id": "ta",
           "title": "本科助教",
           "range": "2022年8月 - 2023年7月",
@@ -96,33 +118,6 @@
               "text": "每周组织答疑与复习课，面向 80+ 学生讲解 CPU 流水线、冒险处理、MIPS 汇编编程等难点。",
               "tags": "MIPS, Verilog"
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "awards",
-      "title": "奖项和经历",
-      "entries": [
-        {
-          "id": "robomaster",
-          "title": "RoboMaster机甲大师",
-          "range": "2021年8月 - 2024年5月",
-          "org": "RoboX 俱乐部 | 计算机视觉组负责人",
-          "location": "宾夕法尼亚州",
-          "link": {
-            "icon": "github",
-            "url": "https://github.com/Code-MonkeyZhang/Standard-Robot"
-          },
-          "bullets": [
-            {
-              "id": "robomaster-1",
-              "text": "负责履带式机器人视觉与嵌入式系统开发，在 NVIDIA Jetson Orin 与 STM32 上实现指定目标的自主瞄准与发射，集成 UART 通讯、PID 控制与基于 OpenCV 的目标检测；在移动目标场景下 50 次发射的命中率提升至最高 93%。"
-            },
-            {
-              "id": "robomaster-2",
-              "text": "组织新成员每周培训；在团队内规范 Git 协作流程，提升协作与集成效率。与机械、嵌入式与视觉团队协作，多次在全国机器人竞赛中获奖。"
-            }
           ],
           "included": false
         }
@@ -130,7 +125,7 @@
     },
     {
       "id": "projects",
-      "title": "开源与项目",
+      "title": "开源&项目",
       "entries": [
         {
           "id": "persona",
@@ -139,7 +134,7 @@
           "org": "开源",
           "location": "",
           "link": {
-            "icon": "github",
+            "icon": "link",
             "url": "https://github.com/Code-MonkeyZhang/persona-agent"
           },
           "bullets": [
@@ -180,15 +175,91 @@
           "bullets": [
             {
               "id": "mcp-tools-1",
-              "text": "cloud-music-mcp：基于网易云音乐 API 的本地 MCP 工具，把 AI 接入网易云音乐，支持登录、播放与歌单自动收集，GitHub 59 star"
+              "text": "cloud-music-mcp：基于网易云音乐 API 的本地 MCP 工具，把 AI 接入网易云音乐，支持登录、播放与歌单自动收集，★ 59"
             },
             {
               "id": "mcp-tools-2",
-              "text": "ticktick-mcp-enhanced：基于滴答清单官方 API 的本地 MCP 服务，通过 LLM 与 Agent 应用管理待办事项，GitHub 33 star",
+              "text": "ticktick-mcp-enhanced：基于滴答清单官方 API 的本地 MCP 服务，通过 LLM 与 Agent 应用管理待办事项，★ 33",
               "tags": "Python"
             }
           ],
           "included": false
+        },
+        {
+          "id": "detective-cat",
+          "title": "鉴定猫 · AI 生图判定器",
+          "range": "2025年9月 - 2025年12月",
+          "org": "iOS 独立应用 · 已上架中国区 App Store",
+          "location": "",
+          "link": {
+            "icon": "link",
+            "url": "https://github.com/Code-MonkeyZhang/AIGC-Detective-Cat"
+          },
+          "bullets": [
+            {
+              "id": "detective-cat-1",
+              "text": "独立开发鉴别 AI 生成图片的 iOS 应用并上架中国区 App Store，首版上线三个月内迭代至 v2.1"
+            },
+            {
+              "id": "detective-cat-2",
+              "text": "Swift 客户端接入 SightEngine 云端鉴定服务，上传图片数秒内给出鉴定结果与置信度，并生成鉴定报告"
+            },
+            {
+              "id": "detective-cat-3",
+              "text": "自建 Python 鉴定后端，部署基于 DINOv2 的本地检测模型与 ONNX 轻量模型，与云端服务做置信度融合，并通过基准测试对比多种检测器",
+              "tags": "Swift, Python, PyTorch, ONNX"
+            },
+            {
+              "id": "detective-cat-4",
+              "text": "配套开发官网与隐私政策页面，满足 App Store 审核要求"
+            }
+          ],
+          "included": false
+        },
+        {
+          "id": "oss-craft",
+          "title": "Craft Agents · ★ 7.4K",
+          "range": "2026年9月",
+          "org": "开源社区贡献 · 开源编程智能体",
+          "location": "",
+          "link": {
+            "icon": "link",
+            "url": "https://github.com/craft-ai-agents/craft-agents-oss"
+          },
+          "bullets": [
+            {
+              "id": "oss-craft-1",
+              "text": "提报 7 个 Issue 与 2 个 PR，覆盖 SDK 依赖滞后、会话压缩丢消息、模型校验等问题"
+            },
+            {
+              "id": "oss-craft-2",
+              "text": "其中 SDK 升级与会话压缩丢消息两项，在官方 v0.15 至 v0.16 版本的发布说明中有直接对应的修复记录"
+            }
+          ],
+          "included": false
+        },
+        {
+          "id": "oss-minimax",
+          "title": "Mini-Agent · ★ 3.1K",
+          "range": "2025年12月",
+          "org": "开源社区贡献 · MiniMax 官方项目",
+          "location": "",
+          "link": {
+            "icon": "link",
+            "url": "https://github.com/MiniMax-AI/Mini-Agent/pull/33"
+          },
+          "bullets": [
+            {
+              "id": "oss-minimax-1",
+              "text": "向 MiniMax 官方开源项目提交的 PR 被合并，另提报的 3 项功能与缺陷建议全部被维护者采纳并在后续版本修复"
+            },
+            {
+              "id": "oss-minimax-2",
+              "text": "按自己提出的 TypeScript 移植提案独立实现 mini-agent-ts，★ 15",
+              "tags": "TypeScript, MCP"
+            }
+          ],
+          "included": true
         },
         {
           "id": "promptcard",
@@ -197,7 +268,7 @@
           "org": "",
           "location": "",
           "link": {
-            "icon": "google",
+            "icon": "link",
             "url": "https://chromewebstore.google.com/detail/promptcard-llm-prompt-man/oggkdbjplfcoeikenfcopgcogedkgpef?authuser=0&hl=en"
           },
           "bullets": [
@@ -215,7 +286,7 @@
           "org": "",
           "location": "",
           "link": {
-            "icon": "github",
+            "icon": "link",
             "url": "https://github.com/Code-MonkeyZhang/miniflow"
           },
           "bullets": [
